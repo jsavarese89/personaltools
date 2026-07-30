@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "updatedAt": "2026-07-30T02:25:33.933Z",
+  "updatedBy": "joe",
+  "categories": ["Accounting", "Bank Loan", "NetSuite Dev", "Personal"],
+  "tasks": [
+    { "id": "jms6w5v5987ta", "title": "follow up on property tax correction", "cat": "Accounting", "flagged": false, "done": false, "byClaude": false, "due": "" },
+    { "id": "w1", "title": "Welcome — this list now lives in your OneDrive. Check me off!", "cat": "Personal", "flagged": false, "done": true, "byClaude": true, "due": "" }
+  ]
+}
