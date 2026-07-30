@@ -1,0 +1,1141 @@
+<title>Joe's List</title>
+<style>
+  :root {
+    --bg: #F5F6F2;
+    --surface: #FFFFFF;
+    --ink: #20261F;
+    --muted: #6B7266;
+    --line: #E3E6DD;
+    --well: #EDEFE8;
+    --accent: #2E6E4E;
+    --accent-soft: #E4EFE7;
+    --danger: #A4472E;
+    --danger-soft: #F4E6DF;
+    --flag: #B4681F;
+    --flag-soft: #F6EBDC;
+    --shadow: 0 1px 2px rgba(32, 38, 31, 0.06), 0 2px 8px rgba(32, 38, 31, 0.04);
+    --font-display: "Avenir Next", "Seravek", "Segoe UI", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171A16;
+      --surface: #1F241E;
+      --ink: #E8EAE2;
+      --muted: #98A091;
+      --line: #2C3229;
+      --well: #1B1F1A;
+      --accent: #6FBF95;
+      --accent-soft: #24352B;
+      --danger: #D98A6C;
+      --danger-soft: #3A2A22;
+      --flag: #E0A458;
+      --flag-soft: #3A3022;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F5F6F2;
+    --surface: #FFFFFF;
+    --ink: #20261F;
+    --muted: #6B7266;
+    --line: #E3E6DD;
+    --well: #EDEFE8;
+    --accent: #2E6E4E;
+    --accent-soft: #E4EFE7;
+    --danger: #A4472E;
+    --danger-soft: #F4E6DF;
+    --flag: #B4681F;
+    --flag-soft: #F6EBDC;
+    --shadow: 0 1px 2px rgba(32, 38, 31, 0.06), 0 2px 8px rgba(32, 38, 31, 0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #171A16;
+    --surface: #1F241E;
+    --ink: #E8EAE2;
+    --muted: #98A091;
+    --line: #2C3229;
+    --well: #1B1F1A;
+    --accent: #6FBF95;
+    --accent-soft: #24352B;
+    --danger: #D98A6C;
+    --danger-soft: #3A2A22;
+    --flag: #E0A458;
+    --flag-soft: #3A3022;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 16px 64px;
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; }
+
+  /* ---------- desktop: board layout ---------- */
+  @media (min-width: 900px) {
+    body { padding: 0 32px 48px; }
+    .wrap {
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(380px, 520px);
+      column-gap: 32px;
+      align-items: start;
+    }
+    header { grid-area: 1 / 1 / 2 / -1; padding-top: 36px; }
+    .banner-zone { grid-area: 2 / 1 / 3 / -1; }
+    .filters { grid-area: 3 / 1 / 4 / 2; align-self: center; padding-bottom: 0; margin-bottom: 24px; }
+    .quickadd { grid-area: 3 / 2 / 4 / 3; margin: 0 0 24px; }
+    .newcat { grid-area: 4 / 1 / 5 / -1; }
+    #sections {
+      grid-area: 5 / 1 / 6 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+    #sections .section {
+      margin: 0;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    #sections .section-head { padding: 2px 4px 12px; }
+    #sections .tasks { max-height: calc(100vh - 330px); overflow-y: auto; scrollbar-width: thin; }
+    #sections .task { box-shadow: none; }
+    #doneSection { grid-area: 6 / 1 / 7 / -1; margin-top: 30px; }
+    #doneList {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 8px 22px;
+    }
+    footer { grid-area: 7 / 1 / 8 / -1; }
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 4px 20px;
+  }
+  .head-text { flex: 1; min-width: 0; }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 2px;
+    text-wrap: balance;
+  }
+  .datebar {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sync-status { display: inline-flex; align-items: center; gap: 5px; }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+  }
+  .sync-status.ok .sync-dot { background: var(--accent); }
+  .sync-status.busy .sync-dot { background: var(--flag); }
+  .sync-status.err .sync-dot { background: var(--danger); }
+  .ring-box { position: relative; width: 56px; height: 56px; flex: none; }
+  .ring-box svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+  .ring-track { stroke: var(--line); }
+  .ring-fill {
+    stroke: var(--accent);
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  /* ---------- banners ---------- */
+  .banner-zone { display: flex; flex-direction: column; gap: 8px; }
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--flag-soft);
+    border: 1px solid var(--flag);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  .banner.error { background: var(--danger-soft); border-color: var(--danger); }
+  .banner .banner-msg { flex: 1; min-width: 0; }
+  .banner button {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: none;
+  }
+
+  /* ---------- filters ---------- */
+  .filters {
+    display: flex;
+    gap: 8px;
+    padding: 0 4px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: none;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .chip.flag-chip[aria-pressed="true"] {
+    background: var(--flag);
+    border-color: var(--flag);
+  }
+  .chip .chip-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+    margin-left: 4px;
+  }
+  .chip:focus-visible, .qa-cat:focus-visible, .add-btn:focus-visible,
+  .check:focus-visible, .del:focus-visible, .flag-btn:focus-visible,
+  .done-toggle:focus-visible, .clear-done:focus-visible, .banner button:focus-visible,
+  .newcat input:focus-visible, .newcat button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .newcat { display: flex; gap: 8px; padding: 0 4px 14px; }
+  .newcat[hidden] { display: none; }
+  .newcat input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    padding: 7px 12px;
+    border-radius: 10px;
+  }
+  .newcat button {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* ---------- quick add ---------- */
+  .quickadd {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 8px 8px 8px 14px;
+    margin: 0 0 28px;
+  }
+  .quickadd input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    padding: 6px 0;
+  }
+  .quickadd input[type="text"]:focus { outline: none; }
+  .quickadd input[type="text"]::placeholder { color: var(--muted); }
+  .qa-cat {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: none;
+    max-width: 130px;
+    text-overflow: ellipsis;
+  }
+  .add-btn {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 1.15rem;
+    line-height: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    cursor: pointer;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+
+  /* ---------- sections ---------- */
+  .section { margin: 0 0 26px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 0 4px 8px;
+  }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+  .section-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-flagged {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--flag);
+    letter-spacing: 0.04em;
+  }
+  .empty-note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+  }
+
+  /* ---------- task rows ---------- */
+  .tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 11px 12px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .task.is-flagged { border-color: var(--flag); }
+  .task.is-leaving { opacity: 0; transform: translateX(14px); }
+  .check {
+    appearance: none;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.8px solid var(--muted);
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .check svg { width: 13px; height: 13px; opacity: 0; }
+  .check[aria-checked="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check[aria-checked="true"] svg { opacity: 1; }
+  .check svg path { stroke: var(--bg); }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title {
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+    transition: color 0.3s ease;
+  }
+  .task.is-done .task-title {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+  }
+  .task-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .cat-label {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.64rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .outstanding {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.64rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--flag-soft);
+    color: var(--flag);
+  }
+  .due { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .due.overdue { color: var(--danger); font-weight: 600; }
+  .by-claude {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+  }
+  .by-claude .spark { color: var(--accent); font-size: 0.8rem; line-height: 1; }
+
+  .rowbtns { display: flex; align-items: center; gap: 2px; flex: none; }
+  .flag-btn, .del {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    line-height: 1;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .flag-btn svg { width: 15px; height: 15px; }
+  .flag-btn svg path { fill: none; stroke: currentColor; stroke-width: 1.7; }
+  .flag-btn.on { color: var(--flag); }
+  .flag-btn.on svg path { fill: currentColor; }
+  .flag-btn:hover { background: var(--flag-soft); color: var(--flag); }
+  .del { font-size: 1.05rem; opacity: 0; transition: opacity 0.15s ease; }
+  .task:hover .del, .task:focus-within .del { opacity: 1; }
+  @media (hover: none) { .del { opacity: 0.55; } }
+  .del:hover { background: var(--danger-soft); color: var(--danger); }
+
+  /* ---------- done section ---------- */
+  .done-toggle {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 0 4px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .done-toggle .caret { font-size: 0.7rem; transition: transform 0.2s ease; display: inline-block; }
+  .done-toggle[aria-expanded="true"] .caret { transform: rotate(90deg); }
+  .done-tools { padding: 10px 4px 0; }
+  .clear-done {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .clear-done:hover { color: var(--danger); border-color: var(--danger); }
+
+  footer {
+    margin-top: 40px;
+    padding: 0 4px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="head-text">
+      <h1>Joe&rsquo;s List</h1>
+      <div class="datebar">
+        <span id="datebar"></span>
+        <span class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncText">connecting&hellip;</span></span>
+      </div>
+    </div>
+    <div class="ring-box" aria-hidden="true">
+      <svg viewBox="0 0 56 56">
+        <circle class="ring-track" cx="28" cy="28" r="24" fill="none" stroke-width="4.5"></circle>
+        <circle class="ring-fill" id="ringFill" cx="28" cy="28" r="24" fill="none" stroke-width="4.5"
+                stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
+      </svg>
+      <div class="ring-label" id="ringLabel">0/0</div>
+    </div>
+  </header>
+
+  <div class="banner-zone" id="bannerZone"></div>
+
+  <div class="filters" id="filters" role="group" aria-label="Filter tasks"></div>
+
+  <form class="newcat" id="newcatForm" hidden>
+    <input type="text" id="newcatInput" placeholder="New category name&hellip;" aria-label="New category name" autocomplete="off" maxlength="40">
+    <button type="submit">Add</button>
+  </form>
+
+  <form class="quickadd" id="quickadd">
+    <input type="text" id="qaInput" placeholder="Add a task&hellip;" aria-label="New task title" autocomplete="off">
+    <button type="button" class="qa-cat" id="qaCat" aria-label="Cycle category for new task">&hellip;</button>
+    <button type="submit" class="add-btn" aria-label="Add task">+</button>
+  </form>
+
+  <div id="sections"></div>
+
+  <section class="section" id="doneSection">
+    <button class="done-toggle" id="doneToggle" aria-expanded="false">
+      <span class="caret">&#9656;</span> Done <span class="section-count" id="doneCount"></span>
+    </button>
+    <div id="doneBody" hidden>
+      <ul class="tasks" id="doneList"></ul>
+      <div class="done-tools"><button class="clear-done" id="clearDone">Clear completed</button></div>
+    </div>
+  </section>
+
+  <footer>Synced to OneDrive (joes-todo-list.json) &middot; maintained with Claude</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- storage config: Joe's OneDrive file (filled by Claude at publish) ---- */
+  var CONFIG = {
+    driveId: 'b!8nuHLB2dI0-YNR8ElazD2319NcNdQ8BDgeiUkOHLd18_kTHCuVIrT5dXn7_3MzE-',
+    itemId: '01I536IWWKCICSP6JCOREIQZYYHBZTK5UH'
+  };
+  var FILE_URI = 'file:///' + CONFIG.driveId + '/' + CONFIG.itemId;
+  var CACHE_KEY = 'joes-list-live-v1';
+  var MOCKUP_KEY = 'joes-list-mockup-v2';
+  var FLAG_SVG = '<svg viewBox="0 0 16 16"><path d="M3.5 1.5v13M3.5 2h8.2l-2 3.1 2 3.1H3.5"/></svg>';
+
+  var EMPTY_DOC = {
+    version: 1,
+    updatedAt: '',
+    updatedBy: 'joe',
+    categories: ['Accounting', 'Bank Loan', 'NetSuite Dev', 'Personal'],
+    tasks: []
+  };
+
+  var doc = loadCache();
+  var filter = 'all';
+  var qaCatIndex = 0;
+  var mcpServer = null;
+  var dirty = false;
+  var saveInFlight = false;
+  var saveTimer = null;
+  var unsubscribe = null;
+  var remoteLoaded = false;
+  var writeBlocked = false;
+
+  /* ================= local cache ================= */
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.categories && parsed.tasks) { return parsed; }
+      }
+    } catch (e) { /* fall through */ }
+    return JSON.parse(JSON.stringify(EMPTY_DOC));
+  }
+  function cacheLocal() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(doc)); } catch (e) { /* private mode */ }
+  }
+
+  /* ================= sync status UI ================= */
+  function setStatus(cls, text) {
+    var box = document.getElementById('syncStatus');
+    box.className = 'sync-status' + (cls ? ' ' + cls : '');
+    document.getElementById('syncText').textContent = text;
+  }
+
+  function showBanner(id, msg, isError, actionLabel, actionFn) {
+    var zone = document.getElementById('bannerZone');
+    var existing = document.getElementById('banner-' + id);
+    if (existing) { existing.remove(); }
+    var b = document.createElement('div');
+    b.className = 'banner' + (isError ? ' error' : '');
+    b.id = 'banner-' + id;
+    var m = document.createElement('div');
+    m.className = 'banner-msg';
+    m.textContent = msg;
+    b.appendChild(m);
+    if (actionLabel && actionFn) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', function () { b.remove(); actionFn(); });
+      b.appendChild(btn);
+    }
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Dismiss';
+    close.addEventListener('click', function () { b.remove(); });
+    b.appendChild(close);
+    zone.appendChild(b);
+  }
+  function clearBanner(id) {
+    var existing = document.getElementById('banner-' + id);
+    if (existing) { existing.remove(); }
+  }
+
+  /* ================= remote sync ================= */
+  function extractDoc(result) {
+    var p = result && result.payload;
+    if (typeof p === 'string') {
+      try { p = JSON.parse(p); } catch (e) { return null; }
+    }
+    if (!p || typeof p !== 'object') { return null; }
+    if (p.categories && p.tasks) { return p; }
+    if (typeof p.content === 'string') {
+      try {
+        var d = JSON.parse(p.content);
+        if (d && d.categories && d.tasks) { return d; }
+      } catch (e) { /* not JSON */ }
+    }
+    return null;
+  }
+
+  function reauthCopy(code, server) {
+    if (code === 'needs_reauth') { return 'Reconnect ' + (server || 'Microsoft 365') + ' in claude.ai Settings → Connectors, then reload.'; }
+    if (code === 'server_not_connected' || code === 'selection_required') { return 'Add the Microsoft 365 connector in claude.ai Settings → Connectors, then reload.'; }
+    if (code === 'blocked_by_policy' || code === 'approval_required') { return 'Your organization blocks this connector tool for pages. Changes will stay on this device only — tell Claude.'; }
+    return null;
+  }
+
+  function startWatch() {
+    unsubscribe = window.claude.mcp.watchTool(
+      mcpServer, 'read_resource', { uri: FILE_URI },
+      function (ev) {
+        if (ev.type === 'data') {
+          clearBanner('sync');
+          var remote = extractDoc(ev.result);
+          if (!remote) {
+            setStatus('err', 'unreadable file');
+            showBanner('sync', 'The OneDrive list file could not be parsed. Tell Claude to check joes-todo-list.json.', true);
+            return;
+          }
+          remoteLoaded = true;
+          if (dirty && sameContent(remote, doc)) {
+            /* Claude applied our handoff — pending changes are now in the cloud */
+            doc = remote;
+            dirty = false;
+            cacheLocal();
+            clearBanner('handoff');
+            render();
+          } else if (!dirty && !saveInFlight && remote.updatedAt !== doc.updatedAt) {
+            doc = remote;
+            cacheLocal();
+            render();
+          }
+          var stamp = ev.result.cache && ev.result.cache.storedAt ? new Date(ev.result.cache.storedAt) : new Date();
+          setStatus('ok', 'synced ' + stamp.getHours() + ':' + String(stamp.getMinutes()).padStart(2, '0'));
+          maybeOfferImport();
+        } else {
+          var code = ev.error && ev.error.code;
+          var fix = reauthCopy(code, ev.error && ev.error.server);
+          if (fix) {
+            setStatus('err', 'not connected');
+            showBanner('sync', fix, true);
+          } else if (code === 'not_granted' || code === 'capability_disabled' || code === 'capability_removed') {
+            setStatus('', 'local only');
+            showBanner('sync', 'Connector access is unavailable in this view — changes stay on this device until you open the page from claude.ai.', false);
+          } else if (code === 'tool_error') {
+            setStatus('err', 'read failed');
+            showBanner('sync', 'OneDrive read failed: ' + (ev.error.message || 'unknown error'), true);
+          } else {
+            /* transient (server_unavailable etc.) — keep last-good data */
+            setStatus('busy', 'reconnecting…');
+          }
+        }
+      },
+      { cache: { staleTime: 15000 }, refetchInterval: 45000 }
+    );
+  }
+
+  function sameContent(a, b) {
+    return JSON.stringify({ c: a.categories, t: a.tasks }) === JSON.stringify({ c: b.categories, t: b.tasks });
+  }
+
+  function updateHandoffUI(copied) {
+    setStatus('busy', 'pending — copy for Claude');
+    showBanner('handoff',
+      copied
+        ? 'Copied. Paste it to Claude in any session — this page will flip to "synced" once applied.'
+        : 'Org policy blocks this page from saving directly. Tap "Copy sync code" and paste it to Claude — your changes sync everywhere within a minute of Claude applying them.',
+      false, copied ? 'Copy again' : 'Copy sync code', copyHandoff);
+  }
+
+  function copyHandoff() {
+    var payload = 'JOES-LIST SYNC CODE — apply this desired state to joes-todo-list.json in my OneDrive root (see memory: joes-todo-list-system). Merge thoughtfully if Claude-side changes exist.\n' + JSON.stringify(doc);
+    var fallbackManual = function () {
+      var zone = document.getElementById('bannerZone');
+      var ta = document.getElementById('handoffTa');
+      if (!ta) {
+        ta = document.createElement('textarea');
+        ta.id = 'handoffTa';
+        ta.readOnly = true;
+        ta.style.cssText = 'width:100%;height:90px;font-family:var(--font-mono);font-size:11px;margin-bottom:14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px;';
+        zone.appendChild(ta);
+      }
+      ta.value = payload;
+      ta.hidden = false;
+      ta.focus();
+      ta.select();
+      showBanner('handoff', 'Automatic copy was blocked — select the text below and copy it manually, then paste to Claude.', false, 'Try copy again', copyHandoff);
+    };
+    try {
+      navigator.clipboard.writeText(payload).then(function () { updateHandoffUI(true); }, fallbackManual);
+    } catch (e) { fallbackManual(); }
+  }
+
+  function scheduleSave() {
+    dirty = true;
+    if (writeBlocked) { updateHandoffUI(false); return; }
+    if (saveTimer) { clearTimeout(saveTimer); }
+    saveTimer = setTimeout(doSave, 900);
+  }
+
+  function doSave() {
+    if (!mcpServer) { setStatus('', 'local only'); return; }
+    if (writeBlocked) { updateHandoffUI(false); return; }
+    if (saveInFlight) { scheduleSave(); return; }
+    saveInFlight = true;
+    setStatus('busy', 'saving…');
+    var payload = JSON.stringify(doc, null, 2);
+    window.claude.mcp.callTool(mcpServer, 'sharepoint_update_file', {
+      driveId: CONFIG.driveId,
+      itemId: CONFIG.itemId,
+      content: payload
+    }).then(function () {
+      saveInFlight = false;
+      dirty = false;
+      clearBanner('save');
+      var now = new Date();
+      setStatus('ok', 'saved ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0'));
+      window.claude.mcp.invalidate(mcpServer, 'read_resource', { uri: FILE_URI }).catch(function () {});
+    }).catch(function (err) {
+      saveInFlight = false;
+      var code = err && err.code;
+      if (code === 'blocked_by_policy' || code === 'approval_required' || code === 'not_in_manifest') {
+        writeBlocked = true;
+        updateHandoffUI(false);
+        return;
+      }
+      var fix = reauthCopy(code, err && err.server);
+      setStatus('err', 'not saved');
+      if (fix) {
+        showBanner('save', 'Could not save: ' + fix, true, 'Retry', doSave);
+      } else {
+        /* ambiguous outcome for writes — retry only on a fresh user gesture */
+        showBanner('save', 'Could not confirm the save reached OneDrive' + (err && err.message ? ' (' + err.message + ')' : '') + '. Your changes are kept on this device.', true, 'Retry', doSave);
+      }
+    });
+  }
+
+  function initMcp() {
+    if (!window.claude || window.claude.mcp === undefined) {
+      setStatus('', 'local only');
+      showBanner('sync', 'Open this page from claude.ai to sync with OneDrive. Changes made here stay on this device.', false);
+      return;
+    }
+    window.claude.mcp.listTools().then(function (res) {
+      var match = null;
+      (res.servers || []).forEach(function (s) {
+        var hasTools = (s.tools || []).some(function (t) { return t.name === 'sharepoint_update_file' || t.name === 'read_resource'; });
+        if (hasTools) { match = s.server; }
+        else if (!match && /microsoft/i.test(s.server)) { match = s.server; }
+      });
+      if (!match) {
+        setStatus('err', 'not connected');
+        showBanner('sync', 'Add the Microsoft 365 connector in claude.ai Settings → Connectors, then reload.', true);
+        return;
+      }
+      mcpServer = match;
+      startWatch();
+    }).catch(function (err) {
+      var code = err && err.code;
+      if (code === 'not_granted' || code === 'capability_disabled') {
+        setStatus('', 'local only');
+        showBanner('sync', 'Connector access was not granted — changes stay on this device.', false);
+      } else {
+        setStatus('err', 'connector error');
+        showBanner('sync', 'Could not reach your connectors' + (err && err.message ? ' (' + err.message + ')' : '') + '.', true, 'Retry', initMcp);
+      }
+    });
+  }
+
+  /* one-time import of tasks the user added in the localStorage mockup */
+  var importOffered = false;
+  function maybeOfferImport() {
+    if (importOffered || !remoteLoaded) { return; }
+    importOffered = true;
+    try {
+      var raw = localStorage.getItem(MOCKUP_KEY);
+      if (!raw) { return; }
+      var mock = JSON.parse(raw);
+      var mine = (mock.tasks || []).filter(function (t) { return t.id && String(t.id).charAt(0) === 'u'; });
+      if (!mine.length) { localStorage.removeItem(MOCKUP_KEY); return; }
+      showBanner('import', 'Import ' + mine.length + ' task' + (mine.length > 1 ? 's' : '') + ' you added in the mockup?', false, 'Import', function () {
+        mine.forEach(function (t) {
+          if (doc.categories.indexOf(t.cat) === -1) { doc.categories.push(t.cat); }
+          doc.tasks.unshift({
+            id: newId(), title: t.title, cat: t.cat, flagged: !!t.flagged,
+            done: !!t.done, byClaude: false, due: t.due || ''
+          });
+        });
+        localStorage.removeItem(MOCKUP_KEY);
+        mutate(function () {});
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  /* every user mutation funnels through here */
+  function mutate(fn) {
+    fn(doc);
+    doc.updatedAt = new Date().toISOString();
+    doc.updatedBy = 'joe';
+    cacheLocal();
+    render();
+    scheduleSave();
+  }
+
+  function newId() {
+    return 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  /* ================= rendering ================= */
+  function todayLabel() {
+    var d = new Date();
+    var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return days[d.getDay()] + ' · ' + months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+
+  function isOverdue(task) {
+    if (!task.due || task.done) { return false; }
+    var months = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+    var m = task.due.split(' ');
+    if (m.length !== 2 || !(m[0] in months)) { return false; }
+    var now = new Date();
+    var due = new Date(now.getFullYear(), months[m[0]], parseInt(m[1], 10), 23, 59);
+    return due < now;
+  }
+
+  function el(tagName, cls, text) {
+    var node = document.createElement(tagName);
+    if (cls) { node.className = cls; }
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+
+  function renderFilters() {
+    var host = document.getElementById('filters');
+    host.innerHTML = '';
+
+    var flaggedCount = doc.tasks.filter(function (t) { return t.flagged && !t.done; }).length;
+    var defs = [{ key: 'all', label: 'All' }, { key: 'flagged', label: '⚑ Flagged', count: flaggedCount, cls: ' flag-chip' }];
+    doc.categories.forEach(function (c) { defs.push({ key: c, label: c }); });
+
+    defs.forEach(function (d) {
+      var chip = el('button', 'chip' + (d.cls || ''));
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', filter === d.key ? 'true' : 'false');
+      chip.textContent = d.label;
+      if (d.count) {
+        chip.appendChild(el('span', 'chip-count', String(d.count)));
+      }
+      chip.addEventListener('click', function () { filter = d.key; render(); });
+      host.appendChild(chip);
+    });
+
+    var plus = el('button', 'chip');
+    plus.type = 'button';
+    plus.textContent = '+ Category';
+    plus.setAttribute('aria-pressed', 'false');
+    plus.addEventListener('click', function () {
+      var form = document.getElementById('newcatForm');
+      form.hidden = !form.hidden;
+      if (!form.hidden) { document.getElementById('newcatInput').focus(); }
+    });
+    host.appendChild(plus);
+  }
+
+  function renderTask(task, showCatLabel) {
+    var li = el('li', 'task' + (task.done ? ' is-done' : '') + (task.flagged && !task.done ? ' is-flagged' : ''));
+    li.dataset.id = task.id;
+
+    var check = el('button', 'check');
+    check.type = 'button';
+    check.setAttribute('role', 'checkbox');
+    check.setAttribute('aria-checked', task.done ? 'true' : 'false');
+    check.setAttribute('aria-label', (task.done ? 'Mark not done: ' : 'Mark done: ') + task.title);
+    check.innerHTML = '<svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3.2 3L12 3.5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    check.addEventListener('click', function () { toggleDone(task.id, li); });
+    li.appendChild(check);
+
+    var body = el('div', 'task-body');
+    body.appendChild(el('div', 'task-title', task.title));
+
+    var meta = el('div', 'task-meta');
+    if (showCatLabel) { meta.appendChild(el('span', 'cat-label', task.cat)); }
+    if (task.flagged && !task.done) { meta.appendChild(el('span', 'outstanding', 'Outstanding')); }
+    if (task.due) {
+      meta.appendChild(el('span', 'due' + (isOverdue(task) ? ' overdue' : ''), task.due));
+    }
+    if (task.byClaude) {
+      var mark = el('span', 'by-claude');
+      mark.innerHTML = '<span class="spark">&#10022;</span>Claude';
+      mark.title = 'Added by Claude';
+      meta.appendChild(mark);
+    }
+    if (meta.children.length) { body.appendChild(meta); }
+    li.appendChild(body);
+
+    var btns = el('div', 'rowbtns');
+    if (!task.done) {
+      var flag = el('button', 'flag-btn' + (task.flagged ? ' on' : ''));
+      flag.type = 'button';
+      flag.setAttribute('aria-pressed', task.flagged ? 'true' : 'false');
+      flag.setAttribute('aria-label', (task.flagged ? 'Unflag: ' : 'Flag as outstanding: ') + task.title);
+      flag.innerHTML = FLAG_SVG;
+      flag.addEventListener('click', function () {
+        mutate(function () { task.flagged = !task.flagged; });
+      });
+      btns.appendChild(flag);
+    }
+    var del = el('button', 'del');
+    del.type = 'button';
+    del.setAttribute('aria-label', 'Delete: ' + task.title);
+    del.innerHTML = '&times;';
+    del.addEventListener('click', function () {
+      mutate(function (d) { d.tasks = d.tasks.filter(function (t) { return t.id !== task.id; }); });
+    });
+    btns.appendChild(del);
+    li.appendChild(btns);
+    return li;
+  }
+
+  function sortOpen(a, b) {
+    if (a.flagged !== b.flagged) { return a.flagged ? -1 : 1; }
+    return 0;
+  }
+
+  function renderSections() {
+    var host = document.getElementById('sections');
+    host.innerHTML = '';
+
+    var cats = (filter === 'all' || filter === 'flagged') ? doc.categories : [filter];
+
+    cats.forEach(function (cat) {
+      var open = doc.tasks.filter(function (t) {
+        if (t.done || t.cat !== cat) { return false; }
+        if (filter === 'flagged') { return t.flagged; }
+        return true;
+      }).sort(sortOpen);
+
+      if (filter === 'flagged' && !open.length) { return; }
+
+      var section = el('section', 'section');
+      var head = el('div', 'section-head');
+      head.appendChild(el('h2', null, cat));
+      if (open.length) { head.appendChild(el('span', 'section-count', String(open.length))); }
+      var flaggedHere = doc.tasks.filter(function (t) { return t.cat === cat && t.flagged && !t.done; }).length;
+      if (flaggedHere && filter !== 'flagged') {
+        head.appendChild(el('span', 'section-flagged', '⚑ ' + flaggedHere + ' outstanding'));
+      }
+      section.appendChild(head);
+
+      var list = el('ul', 'tasks');
+      open.forEach(function (t) { list.appendChild(renderTask(t, false)); });
+      section.appendChild(list);
+
+      if (!open.length) {
+        section.appendChild(el('div', 'empty-note', 'Nothing open in ' + cat + '.'));
+      }
+      host.appendChild(section);
+    });
+
+    if (filter === 'flagged' && !host.children.length) {
+      host.appendChild(el('div', 'empty-note', 'Nothing flagged. Tap the flag on a task to mark it outstanding.'));
+    }
+  }
+
+  function render() {
+    document.getElementById('datebar').textContent = '';
+    document.getElementById('datebar').innerHTML = todayLabel();
+
+    if (filter !== 'all' && filter !== 'flagged') {
+      var idx = doc.categories.indexOf(filter);
+      if (idx >= 0) { qaCatIndex = idx; }
+    }
+
+    renderFilters();
+    renderSections();
+
+    var doneItems = doc.tasks.filter(function (t) {
+      if (!t.done) { return false; }
+      if (filter === 'all' || filter === 'flagged') { return true; }
+      return t.cat === filter;
+    });
+    var doneList = document.getElementById('doneList');
+    doneList.innerHTML = '';
+    doneItems.forEach(function (t) { doneList.appendChild(renderTask(t, true)); });
+    document.getElementById('doneCount').textContent = String(doneItems.length);
+    document.getElementById('doneSection').style.display = doneItems.length ? '' : 'none';
+
+    var all = doc.tasks.length;
+    var doneAll = doc.tasks.filter(function (t) { return t.done; }).length;
+    var frac = all ? doneAll / all : 0;
+    document.getElementById('ringFill').style.strokeDashoffset = String(150.8 * (1 - frac));
+    document.getElementById('ringLabel').textContent = doneAll + '/' + all;
+
+    var qaCat = document.getElementById('qaCat');
+    if (qaCatIndex >= doc.categories.length) { qaCatIndex = 0; }
+    qaCat.textContent = doc.categories[qaCatIndex] || 'General';
+  }
+
+  function toggleDone(id, li) {
+    var task = doc.tasks.find(function (t) { return t.id === id; });
+    if (!task) { return; }
+    if (!task.done && li) {
+      li.classList.add('is-done');
+      li.querySelector('.check').setAttribute('aria-checked', 'true');
+      li.classList.add('is-leaving');
+      setTimeout(function () {
+        mutate(function () { task.done = true; });
+      }, 380);
+    } else {
+      mutate(function () { task.done = !task.done; });
+    }
+  }
+
+  /* ================= form wiring ================= */
+  document.getElementById('quickadd').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var input = document.getElementById('qaInput');
+    var title = input.value.trim();
+    if (!title) { return; }
+    mutate(function (d) {
+      if (!d.categories.length) { d.categories.push('General'); }
+      var cat = d.categories[qaCatIndex] || d.categories[0];
+      d.tasks.unshift({ id: newId(), title: title, cat: cat, flagged: false, done: false, byClaude: false, due: '' });
+    });
+    input.value = '';
+    input.focus();
+  });
+
+  document.getElementById('qaCat').addEventListener('click', function () {
+    qaCatIndex = (qaCatIndex + 1) % Math.max(doc.categories.length, 1);
+    this.textContent = doc.categories[qaCatIndex] || 'General';
+  });
+
+  document.getElementById('newcatForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var input = document.getElementById('newcatInput');
+    var name = input.value.trim();
+    if (!name) { return; }
+    var exists = doc.categories.some(function (c) { return c.toLowerCase() === name.toLowerCase(); });
+    if (!exists) {
+      mutate(function (d) { d.categories.push(name); });
+    }
+    input.value = '';
+    this.hidden = true;
+    filter = name;
+    render();
+  });
+
+  document.getElementById('doneToggle').addEventListener('click', function () {
+    var open = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', open ? 'false' : 'true');
+    document.getElementById('doneBody').hidden = open;
+  });
+
+  document.getElementById('clearDone').addEventListener('click', function () {
+    mutate(function (d) { d.tasks = d.tasks.filter(function (t) { return !t.done; }); });
+  });
+
+  render();
+  initMcp();
+})();
+</script>
