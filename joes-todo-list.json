@@ -1,9 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-07-30T02:25:33.933Z",
+  "updatedAt": "2026-07-30T02:45:45.299Z",
   "updatedBy": "joe",
   "categories": ["Accounting", "Bank Loan", "NetSuite Dev", "Personal"],
   "tasks": [
+    { "id": "jms6wvs7lhy92", "title": "test", "cat": "Bank Loan", "flagged": false, "done": true, "byClaude": false, "due": "" },
+    { "id": "jms6wvixx0nlv", "title": "test", "cat": "Bank Loan", "flagged": false, "done": true, "byClaude": false, "due": "" },
     { "id": "jms6w5v5987ta", "title": "follow up on property tax correction", "cat": "Accounting", "flagged": false, "done": false, "byClaude": false, "due": "" },
     { "id": "w1", "title": "Welcome — this list now lives in your OneDrive. Check me off!", "cat": "Personal", "flagged": false, "done": true, "byClaude": true, "due": "" }
   ]
